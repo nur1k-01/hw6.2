@@ -1,25 +1,24 @@
-import logo from './logo.svg';
-import './App.css';
+import React from 'react';
+import { useQuery } from '@tanstack/react-query';
 
-function App() {
+export default function App() {
+  const { data: todos, isLoading, error } = useQuery({
+    queryKey: ['todos'],
+    queryFn: () => fetch('https://jsonplaceholder.typicode.com/todos').then(res => res.json())
+  });
+
+  if (isLoading) return <div>Загрузка...</div>;
+  if (error) return <div>Ошибка: {error.message}</div>;
+
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
+    <div>
+      <h1>Список задач</h1>
+      <ul>
+        {}
+        {todos.slice(0, 10).map(todo => (
+          <li key={todo.id}>{todo.title}</li>
+        ))}
+      </ul>
     </div>
   );
 }
-
-export default App;
